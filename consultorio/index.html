@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Consultorio · Seguimiento de pacientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F1EA; --card: #FFFFFF; --ink: #263022; --muted: #4A5343; --soft: #6B7462;
+    --primary: #2F3E2C; --accent: #5E7450; --sage: #8A9B72; --line: #E2DCD0;
+    --warn: #A86A2A; --danger: #A43C32; --ok: #4E7A44;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Nunito Sans', system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+  h1, h2, h3 { font-family: 'Lora', serif; font-weight: 600; color: #1F281C; margin: 0 0 12px; }
+  h1 { font-size: 28px; } h2 { font-size: 22px; } h3 { font-size: 17px; }
+  a { color: var(--accent); }
+  button, .btn { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer; background: var(--primary); color: #fff; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+  button.sec, .btn.sec { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  button.ghost { background: transparent; color: var(--muted); padding: 6px 10px; min-height: 32px; }
+  button.danger { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--sage); outline-offset: 2px; }
+  input, select, textarea { font: inherit; color: var(--ink); width: 100%; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #FDFCFA; }
+  textarea { min-height: 84px; resize: vertical; }
+  label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .field { margin-bottom: 14px; }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 760px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .spread { justify-content: space-between; }
+  .muted { color: var(--soft); font-size: 14px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: #EEF1E8; color: var(--accent); }
+  .pill.warn { background: #F7EBDD; color: var(--warn); } .pill.danger { background: #F6E1DE; color: var(--danger); } .pill.grey { background: #EEE; color: #666; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); padding: 8px; border-bottom: 1.5px solid var(--line); }
+  td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.click { cursor: pointer; } tr.click:hover td { background: #FAF8F3; }
+  header.top { background: var(--primary); color: #fff; }
+  header.top .in { max-width: 1100px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  header.top .brand { font-family: 'Lora', serif; font-size: 19px; font-weight: 600; margin-right: auto; }
+  header.top nav button { background: transparent; color: #DDE5D4; padding: 8px 12px; min-height: 36px; }
+  header.top nav button.on { background: rgba(255,255,255,.14); color: #fff; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+  .stat { font-size: 32px; font-family: 'Lora', serif; font-weight: 600; color: var(--primary); }
+  .lock { max-width: 420px; margin: 10vh auto; }
+  .note { background: #F3F6EE; border-left: 4px solid var(--sage); padding: 10px 14px; border-radius: 8px; font-size: 14px; white-space: pre-wrap; }
+  .timer { font-family: 'Lora', serif; font-size: 26px; font-weight: 600; color: var(--primary); min-width: 90px; }
+  .two { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+  .scale { display: flex; gap: 4px; flex-wrap: wrap; }
+  .scale button { min-height: 34px; width: 36px; padding: 0; justify-content: center; background: #EEF1E8; color: var(--accent); }
+  .scale button.on { background: var(--accent); color: #fff; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 700; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .empty { text-align: center; padding: 30px; color: var(--soft); }
+  .print-only { display: none; }
+  @media print {
+    header.top, .no-print, .toast { display: none !important; }
+    body { background: #fff; } main { padding: 0; } .card { border: 0; padding: 0; }
+    .print-only { display: block; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   Consultorio · Seguimiento de pacientes y sesiones
+   Los datos se guardan SOLO en este navegador, cifrados con
+   AES-GCM usando una clave derivada de tu contraseña (PBKDF2).
+   ========================================================= */
+const STORE_KEY = 'consultorio_v1';
+const AUTOLOCK_MIN = 15;
+let db = null;          // datos descifrados en memoria
+let cryptoKey = null;   // clave AES derivada de la contraseña
+let salt = null;
+let view = { name: 'inicio' };
+let timerInt = null, sessionStart = null;
+
+// ---------- utilidades ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const fmtDate = d => d ? new Date(d + 'T12:00').toLocaleDateString('es-DO', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const money = n => 'RD$' + Number(n || 0).toLocaleString('es-DO');
+const age = d => { if (!d) return ''; const b = new Date(d), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a; };
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); }
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+// ---------- cifrado ----------
+async function deriveKey(password, saltBytes) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: saltBytes, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptObj(obj, key, saltBytes) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return { v: 1, salt: b64(saltBytes), iv: b64(iv), data: b64(data) };
+}
+async function decryptObj(pkg, key) {
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(pkg.iv) }, key, unb64(pkg.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    if (!db) return;
+    localStorage.setItem(STORE_KEY, JSON.stringify(await encryptObj(db, cryptoKey, salt)));
+    saveTimer = null;
+  }, 300);
+}
+
+// ---------- bloqueo ----------
+function lock() {
+  db = null; cryptoKey = null; clearInterval(timerInt); timerInt = null; sessionStart = null;
+  renderLock();
+}
+let idleT;
+function resetIdle() { clearTimeout(idleT); if (db) idleT = setTimeout(() => { lock(); toast('Bloqueado por inactividad'); }, AUTOLOCK_MIN * 60000); }
+['click', 'keydown', 'mousemove', 'touchstart'].forEach(e => document.addEventListener(e, resetIdle, { passive: true }));
+
+function renderLock() {
+  const exists = !!localStorage.getItem(STORE_KEY);
+  $('#app').innerHTML = `
+  <div class="lock card">
+    <h1>Consultorio</h1>
+    <p class="muted">${exists ? 'Escribe tu contraseña para abrir tus expedientes.' :
+      'Crea una contraseña para proteger los expedientes. Los datos se guardan cifrados solo en este dispositivo. <strong>Si olvidas la contraseña no se pueden recuperar.</strong>'}</p>
+    <form id="lf">
+      <div class="field"><label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="${exists ? 'current-password' : 'new-password'}" required minlength="6"></div>
+      ${exists ? '' : '<div class="field"><label for="pw2">Repite la contraseña</label><input id="pw2" type="password" autocomplete="new-password" required minlength="6"></div>'}
+      <p id="lerr" style="color:var(--danger);min-height:1.5em;margin:0 0 8px"></p>
+      <button type="submit">${exists ? 'Abrir' : 'Crear y entrar'}</button>
+      ${exists ? '' : '<button type="button" class="sec" id="impFirst" style="margin-left:8px">Restaurar respaldo</button>'}
+    </form>
+  </div>`;
+  $('#pw').focus();
+  $('#lf').onsubmit = async e => {
+    e.preventDefault();
+    const pw = $('#pw').value;
+    try {
+      if (exists) {
+        const pkg = JSON.parse(localStorage.getItem(STORE_KEY));
+        salt = unb64(pkg.salt); cryptoKey = await deriveKey(pw, salt);
+        db = await decryptObj(pkg, cryptoKey);
+      } else {
+        if (pw !== $('#pw2').value) { $('#lerr').textContent = 'Las contraseñas no coinciden.'; return; }
+        salt = crypto.getRandomValues(new Uint8Array(16)); cryptoKey = await deriveKey(pw, salt);
+        db = { patients: [], sessions: [], settings: { fee: 2500 } };
+        save();
+      }
+      db.settings ??= { fee: 2500 };
+      resetIdle(); go('inicio');
+    } catch { $('#lerr').textContent = 'Contraseña incorrecta.'; cryptoKey = null; }
+  };
+  if (!exists) $('#impFirst').onclick = () => importBackup(true);
+}
+
+// ---------- navegación ----------
+function go(name, params = {}) {
+  if (view.name === 'sesion' && name !== 'sesion') { clearInterval(timerInt); timerInt = null; sessionStart = null; }
+  view = { name, ...params };
+  render(); window.scrollTo(0, 0);
+}
+function shell(inner) {
+  const nav = [['inicio', 'Inicio'], ['pacientes', 'Pacientes'], ['agenda', 'Agenda'], ['respaldo', 'Respaldo']];
+  const active = { paciente: 'pacientes', editPaciente: 'pacientes', sesion: 'agenda' }[view.name] || view.name;
+  return `<header class="top"><div class="in"><span class="brand">Consultorio</span>
+    <nav class="row">${nav.map(([k, l]) => `<button class="${active === k ? 'on' : ''}" onclick="go('${k}')">${l}</button>`).join('')}
+    <button onclick="lock()" title="Bloquear">🔒 Bloquear</button></nav></div></header><main>${inner}</main>`;
+}
+function render() {
+  if (!db) return renderLock();
+  const views = { inicio: vInicio, pacientes: vPacientes, paciente: vPaciente, editPaciente: vEditPaciente, agenda: vAgenda, sesion: vSesion, respaldo: vRespaldo };
+  $('#app').innerHTML = shell(views[view.name]());
+  afterRender[view.name]?.();
+}
+const afterRender = {};
+
+// ---------- consultas ----------
+const pat = id => db.patients.find(p => p.id === id);
+const sessOf = pid => db.sessions.filter(s => s.patientId === pid).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+const done = s => s.status === 'realizada';
+const riskPill = r => r === 'alto' ? '<span class="pill danger">Riesgo alto</span>' : r === 'moderado' ? '<span class="pill warn">Riesgo moderado</span>' : '';
+const statusPill = s => ({ programada: '<span class="pill">Programada</span>', realizada: '<span class="pill" style="background:#E3EEDC;color:var(--ok)">Realizada</span>', cancelada: '<span class="pill grey">Cancelada</span>', 'no asistió': '<span class="pill warn">No asistió</span>' }[s] || '');
+const patStatus = s => ({ activo: '<span class="pill">Activo</span>', pausa: '<span class="pill warn">En pausa</span>', alta: '<span class="pill grey">Alta</span>' }[s] || '');
+
+// ---------- INICIO ----------
+function vInicio() {
+  const t = today(), month = t.slice(0, 7);
+  const activos = db.patients.filter(p => p.status === 'activo').length;
+  const mes = db.sessions.filter(s => done(s) && s.date.startsWith(month));
+  const ingresos = mes.filter(s => s.paid).reduce((a, s) => a + Number(s.fee || 0), 0);
+  const pendientes = db.sessions.filter(s => done(s) && !s.paid && Number(s.fee) > 0);
+  const hoy = db.sessions.filter(s => s.date === t && s.status === 'programada').sort((a, b) => a.time.localeCompare(b.time));
+  const prox = db.sessions.filter(s => s.date > t && s.status === 'programada').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 6);
+  const riesgo = db.patients.filter(p => { const ss = sessOf(p.id).filter(done); const l = ss[ss.length - 1]; return p.status === 'activo' && l && (l.risk === 'alto' || l.risk === 'moderado'); });
+  const row = s => `<tr class="click" onclick="go('sesion',{id:'${s.id}'})"><td>${s.date === t ? '' : fmtDate(s.date) + ' · '}${esc(s.time)}</td><td>${esc(pat(s.patientId)?.name)}</td><td>${esc(s.modality)}</td></tr>`;
+  return `
+  <div class="row spread"><h1>Hola 👋</h1><div class="row"><button onclick="nuevaSesion()">+ Nueva sesión</button><button class="sec" onclick="go('editPaciente')">+ Nuevo paciente</button></div></div>
+  <div class="grid g4" style="margin:8px 0 18px">
+    <div class="card"><div class="muted">Pacientes activos</div><div class="stat">${activos}</div></div>
+    <div class="card"><div class="muted">Sesiones este mes</div><div class="stat">${mes.length}</div></div>
+    <div class="card"><div class="muted">Cobrado este mes</div><div class="stat">${money(ingresos)}</div></div>
+    <div class="card"><div class="muted">Pagos pendientes</div><div class="stat" style="color:${pendientes.length ? 'var(--warn)' : 'var(--primary)'}">${pendientes.length}</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2>Hoy</h2>${hoy.length ? `<table>${hoy.map(row).join('')}</table>` : '<p class="empty">No hay citas programadas para hoy.</p>'}</div>
+    <div class="card"><h2>Próximas citas</h2>${prox.length ? `<table>${prox.map(row).join('')}</table>` : '<p class="empty">Sin citas próximas.</p>'}</div>
+  </div>
+  ${riesgo.length ? `<div class="card" style="border-color:#E8C9C4"><h2>Requieren atención</h2><p class="muted">Pacientes activos cuya última sesión registró riesgo moderado o alto.</p>
+    ${riesgo.map(p => `<div class="row" style="margin:6px 0"><a href="#" onclick="go('paciente',{id:'${p.id}'});return false">${esc(p.name)}</a>${riskPill(sessOf(p.id).filter(done).pop().risk)}</div>`).join('')}</div>` : ''}
+  ${pendientes.length ? `<div class="card"><h2>Pagos pendientes</h2><table><tr><th>Fecha</th><th>Paciente</th><th>Monto</th><th></th></tr>
+    ${pendientes.map(s => `<tr><td>${fmtDate(s.date)}</td><td>${esc(pat(s.patientId)?.name)}</td><td>${money(s.fee)}</td><td><button class="ghost" onclick="marcarPagado('${s.id}')">Marcar pagado</button></td></tr>`).join('')}</table></div>` : ''}`;
+}
+function marcarPagado(id) { const s = db.sessions.find(x => x.id === id); s.paid = true; save(); render(); toast('Pago registrado'); }
+
+// ---------- PACIENTES ----------
+let filtro = { q: '', st: 'activo' };
+function vPacientes() {
+  const list = db.patients
+    .filter(p => (filtro.st === 'todos' || p.status === filtro.st) && p.name.toLowerCase().includes(filtro.q.toLowerCase()))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return `<div class="row spread"><h1>Pacientes</h1><button onclick="go('editPaciente')">+ Nuevo paciente</button></div>
+  <div class="card">
+    <div class="row" style="margin-bottom:12px">
+      <input id="q" placeholder="Buscar por nombre…" value="${esc(filtro.q)}" style="max-width:320px" aria-label="Buscar">
+      <select id="st" style="max-width:180px" aria-label="Estado">${['activo', 'pausa', 'alta', 'todos'].map(s => `<option value="${s}" ${filtro.st === s ? 'selected' : ''}>${{ activo: 'Activos', pausa: 'En pausa', alta: 'De alta', todos: 'Todos' }[s]}</option>`).join('')}</select>
+    </div>
+    ${list.length ? `<table><tr><th>Nombre</th><th>Tipo</th><th>Sesiones</th><th>Última sesión</th><th>Estado</th></tr>
+      ${list.map(p => { const ss = sessOf(p.id).filter(done); const l = ss[ss.length - 1];
+        return `<tr class="click" onclick="go('paciente',{id:'${p.id}'})"><td><strong>${esc(p.name)}</strong></td><td>${esc(p.therapyType)}</td><td>${ss.length}</td><td>${l ? fmtDate(l.date) : '—'}</td><td>${patStatus(p.status)} ${l ? riskPill(l.risk) : ''}</td></tr>`; }).join('')}</table>`
+      : `<p class="empty">${db.patients.length ? 'Ningún paciente coincide.' : 'Aún no tienes pacientes. Empieza creando uno.'}</p>`}
+  </div>`;
+}
+afterRender.pacientes = () => {
+  $('#q').oninput = e => { filtro.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); };
+  $('#st').onchange = e => { filtro.st = e.target.value; render(); };
+};
+
+function vEditPaciente() {
+  const p = view.id ? pat(view.id) : { status: 'activo', therapyType: 'Individual', fee: db.settings.fee, startDate: today() };
+  const f = (k, l, type = 'text', extra = '') => `<div class="field"><label for="f_${k}">${l}</label><input id="f_${k}" name="${k}" type="${type}" value="${esc(p[k])}" ${extra}></div>`;
+  const ta = (k, l) => `<div class="field"><label for="f_${k}">${l}</label><textarea id="f_${k}" name="${k}">${esc(p[k])}</textarea></div>`;
+  const sel = (k, l, opts) => `<div class="field"><label for="f_${k}">${l}</label><select id="f_${k}" name="${k}">${opts.map(o => `<option ${p[k] === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
+  return `<h1>${view.id ? 'Editar paciente' : 'Nuevo paciente'}</h1>
+  <form id="pf">
+  <div class="card"><h3>Datos personales</h3>
+    <div class="grid g3">${f('name', 'Nombre completo *', 'text', 'required')}${f('birth', 'Fecha de nacimiento', 'date')}${f('idDoc', 'Cédula / documento')}</div>
+    <div class="grid g3">${f('phone', 'Teléfono', 'tel')}${f('email', 'Correo', 'email')}${f('occupation', 'Ocupación')}</div>
+    <div class="grid g2">${f('emergency', 'Contacto de emergencia (nombre y teléfono)')}${f('referral', 'Referido por')}</div>
+  </div>
+  <div class="card"><h3>Información clínica</h3>
+    <div class="grid g4">${sel('therapyType', 'Tipo de terapia', ['Individual', 'Pareja', 'Familiar', 'Infantil', 'Adolescente'])}
+      ${sel('modality', 'Modalidad habitual', ['Presencial', 'En línea', 'Mixta'])}
+      ${f('startDate', 'Fecha de inicio', 'date')}
+      ${sel('status', 'Estado', ['activo', 'pausa', 'alta'])}</div>
+    ${ta('reason', 'Motivo de consulta')}
+    <div class="grid g2">${ta('history', 'Antecedentes relevantes (personales, familiares, médicos)')}${ta('medication', 'Medicación actual / otros profesionales')}</div>
+    <div class="grid g2">${f('diagnosis', 'Impresión diagnóstica')}${f('approach', 'Enfoque terapéutico')}</div>
+    ${ta('goals', 'Objetivos terapéuticos (uno por línea)')}
+  </div>
+  <div class="card"><h3>Administrativo</h3>
+    <div class="grid g3">${f('insurance', 'Seguro médico (ARS)')}${f('insuranceNo', 'Nº de afiliado')}${f('fee', 'Tarifa por sesión (RD$)', 'number', 'min="0" step="50"')}</div>
+    <div class="field"><label><input type="checkbox" name="consent" ${p.consent ? 'checked' : ''} style="width:auto;margin-right:6px">Consentimiento informado firmado</label></div>
+  </div>
+  <div class="row"><button type="submit">Guardar</button><button type="button" class="sec" onclick="go(${view.id ? `'paciente',{id:'${view.id}'}` : `'pacientes'`})">Cancelar</button>
+  ${view.id ? `<button type="button" class="danger" style="margin-left:auto" onclick="borrarPaciente('${view.id}')">Eliminar paciente</button>` : ''}</div>
+  </form>`;
+}
+afterRender.editPaciente = () => {
+  $('#pf').onsubmit = e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    data.consent = !!data.consent; data.fee = Number(data.fee || 0);
+    let p = view.id ? pat(view.id) : null;
+    if (p) Object.assign(p, data); else { p = { id: uid(), created: today(), ...data }; db.patients.push(p); }
+    save(); toast('Paciente guardado'); go('paciente', { id: p.id });
+  };
+};
+function borrarPaciente(id) {
+  const p = pat(id);
+  if (!confirm(`¿Eliminar a ${p.name} y TODAS sus sesiones? Esto no se puede deshacer.`)) return;
+  db.patients = db.patients.filter(x => x.id !== id); db.sessions = db.sessions.filter(s => s.patientId !== id);
+  save(); toast('Paciente eliminado'); go('pacientes');
+}
+
+// ---------- FICHA DEL PACIENTE ----------
+function moodChart(ss) {
+  const pts = ss.filter(s => s.mood);
+  if (pts.length < 2) return '<p class="muted">El gráfico aparece cuando hay al menos dos sesiones con estado de ánimo registrado.</p>';
+  const W = 640, H = 180, P = 28, n = pts.length;
+  const x = i => P + i * (W - 2 * P) / (n - 1), y = v => H - P - (v - 1) * (H - 2 * P) / 9;
+  const line = pts.map((s, i) => `${x(i)},${y(s.mood)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolución del estado de ánimo">
+    ${[1, 5, 10].map(v => `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" stroke="#E2DCD0"/><text x="4" y="${y(v) + 4}" font-size="11" fill="#6B7462">${v}</text>`).join('')}
+    <polyline points="${line}" fill="none" stroke="#5E7450" stroke-width="2.5" stroke-linejoin="round"/>
+    ${pts.map((s, i) => `<circle cx="${x(i)}" cy="${y(s.mood)}" r="4.5" fill="#2F3E2C"><title>${fmtDate(s.date)}: ${s.mood}/10</title></circle>`).join('')}
+  </svg>`;
+}
+function vPaciente() {
+  const p = pat(view.id); if (!p) return '<p>Paciente no encontrado.</p>';
+  const ss = sessOf(p.id), hechas = ss.filter(done);
+  const debe = hechas.filter(s => !s.paid).reduce((a, s) => a + Number(s.fee || 0), 0);
+  const info = (l, v) => v ? `<div><div class="muted">${l}</div><div>${esc(v)}</div></div>` : '';
+  return `
+  <div class="print-only"><h1>Expediente clínico — confidencial</h1><p class="muted">Impreso el ${fmtDate(today())}</p></div>
+  <div class="row spread no-print"><a href="#" onclick="go('pacientes');return false">← Pacientes</a>
+    <div class="row"><button onclick="nuevaSesion('${p.id}')">+ Nueva sesión</button><button class="sec" onclick="go('editPaciente',{id:'${p.id}'})">Editar</button><button class="sec" onclick="window.print()">Imprimir expediente</button></div></div>
+  <div class="card" style="margin-top:12px">
+    <div class="row spread"><h1 style="margin:0">${esc(p.name)}</h1><div>${patStatus(p.status)} ${p.consent ? '<span class="pill">Consentimiento ✓</span>' : '<span class="pill warn">Sin consentimiento</span>'}</div></div>
+    <div class="grid g4" style="margin-top:14px">
+      ${info('Edad', p.birth ? age(p.birth) + ' años' : '')}${info('Teléfono', p.phone)}${info('Correo', p.email)}${info('Tipo de terapia', p.therapyType)}
+      ${info('Inicio', fmtDate(p.startDate))}${info('Seguro', [p.insurance, p.insuranceNo].filter(Boolean).join(' · '))}${info('Tarifa', p.fee ? money(p.fee) : '')}${info('Emergencia', p.emergency)}
+      ${info('Ocupación', p.occupation)}${info('Referido por', p.referral)}${info('Documento', p.idDoc)}${info('Saldo pendiente', debe ? money(debe) : '')}
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Motivo de consulta</h3><div class="note">${esc(p.reason) || '—'}</div>
+      ${p.diagnosis ? `<h3 style="margin-top:14px">Impresión diagnóstica</h3><div>${esc(p.diagnosis)}</div>` : ''}
+      ${p.approach ? `<h3 style="margin-top:14px">Enfoque</h3><div>${esc(p.approach)}</div>` : ''}
+      ${p.history ? `<h3 style="margin-top:14px">Antecedentes</h3><div class="note">${esc(p.history)}</div>` : ''}
+      ${p.medication ? `<h3 style="margin-top:14px">Medicación / otros profesionales</h3><div class="note">${esc(p.medication)}</div>` : ''}</div>
+    <div class="card"><h3>Objetivos terapéuticos</h3>
+      ${p.goals ? `<ul style="margin:0;padding-left:20px">${p.goals.split('\n').filter(x => x.trim()).map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : '<p class="muted">Sin objetivos definidos.</p>'}
+      <h3 style="margin-top:18px">Evolución del estado de ánimo</h3>${moodChart(hechas)}</div>
+  </div>
+  <div class="card"><h2>Sesiones (${hechas.length} realizadas)</h2>
+    ${ss.length ? ss.slice().reverse().map(s => `
+      <div style="border-top:1px solid var(--line);padding:12px 0">
+        <div class="row spread"><div class="row"><strong>${s.number ? 'Sesión ' + s.number + ' · ' : ''}${fmtDate(s.date)} ${esc(s.time)}</strong>${statusPill(s.status)}${riskPill(s.risk)}${s.mood ? `<span class="pill">Ánimo ${s.mood}/10</span>` : ''}${done(s) && Number(s.fee) > 0 && !s.paid ? '<span class="pill warn">Pago pendiente</span>' : ''}</div>
+          <button class="ghost no-print" onclick="go('sesion',{id:'${s.id}'})">Abrir →</button></div>
+        ${s.topics ? `<div style="margin-top:6px"><span class="muted">Temas:</span> ${esc(s.topics)}</div>` : ''}
+        ${s.homework ? `<div><span class="muted">Tareas:</span> ${esc(s.homework)}</div>` : ''}
+        <div class="print-only">${['observations', 'interventions', 'plan'].map(k => s[k] ? `<div><span class="muted">${LABELS[k]}:</span> ${esc(s[k])}</div>` : '').join('')}</div>
+      </div>`).join('') : '<p class="empty">Aún no hay sesiones.</p>'}
+  </div>`;
+}
+
+// ---------- AGENDA ----------
+let agendaFiltro = 'proximas';
+function vAgenda() {
+  const t = today();
+  let list = db.sessions.slice();
+  if (agendaFiltro === 'proximas') list = list.filter(s => s.status === 'programada' && s.date >= t).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  else list = list.filter(s => s.date <= t).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  const groups = {};
+  list.forEach(s => (groups[s.date] ??= []).push(s));
+  return `<div class="row spread"><h1>Agenda</h1><button onclick="nuevaSesion()">+ Nueva sesión / cita</button></div>
+  <div class="row" style="margin-bottom:14px">
+    <button class="${agendaFiltro === 'proximas' ? '' : 'sec'}" onclick="agendaFiltro='proximas';render()">Próximas</button>
+    <button class="${agendaFiltro === 'historial' ? '' : 'sec'}" onclick="agendaFiltro='historial';render()">Historial</button>
+  </div>
+  ${Object.keys(groups).length ? Object.entries(groups).map(([d, ss]) => `<div class="card"><h3>${d === t ? 'Hoy · ' : ''}${new Date(d + 'T12:00').toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
+    <table>${ss.map(s => `<tr class="click" onclick="go('sesion',{id:'${s.id}'})"><td style="width:80px"><strong>${esc(s.time)}</strong></td><td>${esc(pat(s.patientId)?.name || '—')}</td><td>${esc(s.modality)}</td><td style="text-align:right">${statusPill(s.status)}</td></tr>`).join('')}</table></div>`).join('')
+    : `<div class="card"><p class="empty">${agendaFiltro === 'proximas' ? 'No hay citas programadas.' : 'Sin sesiones registradas.'}</p></div>`}`;
+}
+
+// ---------- SESIÓN ----------
+const LABELS = { topics: 'Temas tratados / motivo de la sesión', observations: 'Observaciones clínicas', interventions: 'Intervenciones y técnicas', homework: 'Tareas asignadas', plan: 'Plan para la próxima sesión' };
+function nuevaSesion(pid) {
+  if (!db.patients.length) { toast('Primero crea un paciente'); go('editPaciente'); return; }
+  const p = pid ? pat(pid) : null;
+  const now = new Date();
+  const s = { id: uid(), patientId: pid || '', date: today(), time: now.toTimeString().slice(0, 5), duration: 50, modality: p?.modality === 'En línea' ? 'En línea' : 'Presencial', status: 'programada', fee: p?.fee ?? db.settings.fee, paid: false, risk: 'ninguno', _new: true };
+  go('sesion', { draft: s });
+}
+function vSesion() {
+  const s = view.draft || db.sessions.find(x => x.id === view.id);
+  if (!s) return '<p>Sesión no encontrada.</p>';
+  view.draft = s;
+  const p = pat(s.patientId);
+  const prev = p ? sessOf(p.id).filter(x => done(x) && x.id !== s.id && (x.date + x.time) <= (s.date + s.time)).pop() : null;
+  const opts = (arr, cur) => arr.map(o => `<option ${cur === o ? 'selected' : ''}>${o}</option>`).join('');
+  return `
+  <div class="row spread"><a href="#" onclick="${p ? `go('paciente',{id:'${p.id}'})` : `go('agenda')`};return false">← ${p ? esc(p.name) : 'Agenda'}</a>
+    <div class="row"><span class="timer" id="timer" aria-live="off">${sessionStart ? '' : '00:00'}</span>
+    <button id="tbtn" class="${sessionStart ? 'sec' : ''}" onclick="toggleTimer()">${sessionStart ? '■ Terminar' : '▶ Iniciar sesión'}</button></div></div>
+  <div class="two" style="margin-top:12px">
+    <div>
+      <div class="card"><div class="grid g3">
+        <div class="field"><label for="s_patientId">Paciente</label><select id="s_patientId" data-k="patientId"><option value="">— Elegir —</option>${db.patients.filter(x => x.status !== 'alta' || x.id === s.patientId).sort((a, b) => a.name.localeCompare(b.name)).map(x => `<option value="${x.id}" ${x.id === s.patientId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+        <div class="field"><label for="s_date">Fecha</label><input id="s_date" type="date" data-k="date" value="${esc(s.date)}"></div>
+        <div class="field"><label for="s_time">Hora</label><input id="s_time" type="time" data-k="time" value="${esc(s.time)}"></div>
+      </div><div class="grid g3">
+        <div class="field"><label for="s_duration">Duración (min)</label><input id="s_duration" type="number" min="0" step="5" data-k="duration" value="${esc(s.duration)}"></div>
+        <div class="field"><label for="s_modality">Modalidad</label><select id="s_modality" data-k="modality">${opts(['Presencial', 'En línea'], s.modality)}</select></div>
+        <div class="field"><label for="s_status">Estado</label><select id="s_status" data-k="status">${opts(['programada', 'realizada', 'cancelada', 'no asistió'], s.status)}</select></div>
+      </div></div>
+
+      <div class="card"><h3>Notas de la sesión</h3>
+        ${Object.entries(LABELS).map(([k, l]) => `<div class="field"><label for="s_${k}">${l}</label><textarea id="s_${k}" data-k="${k}" ${k === 'observations' ? 'style="min-height:140px"' : ''}>${esc(s[k])}</textarea></div>`).join('')}
+        <div class="grid g2">
+          <div class="field"><label>Estado de ánimo del paciente (1 = muy bajo, 10 = muy bien)</label>
+            <div class="scale" id="mood">${Array.from({ length: 10 }, (_, i) => `<button type="button" class="${s.mood == i + 1 ? 'on' : ''}" data-v="${i + 1}" aria-pressed="${s.mood == i + 1}">${i + 1}</button>`).join('')}</div></div>
+          <div class="field"><label for="s_risk">Evaluación de riesgo</label><select id="s_risk" data-k="risk">${opts(['ninguno', 'bajo', 'moderado', 'alto'], s.risk)}</select></div>
+        </div>
+      </div>
+
+      <div class="card"><h3>Pago</h3><div class="grid g3">
+        <div class="field"><label for="s_fee">Monto (RD$)</label><input id="s_fee" type="number" min="0" step="50" data-k="fee" value="${esc(s.fee)}"></div>
+        <div class="field"><label for="s_method">Método</label><select id="s_method" data-k="method"><option value="">—</option>${opts(['Efectivo', 'Transferencia', 'Tarjeta', 'Seguro'], s.method)}</select></div>
+        <div class="field"><label>&nbsp;</label><label style="font-size:15px;color:var(--ink)"><input type="checkbox" id="s_paid" ${s.paid ? 'checked' : ''} style="width:auto;margin-right:6px">Pagado</label></div>
+      </div></div>
+
+      <div class="row"><button onclick="guardarSesion(true)">Guardar</button>
+        ${s._new ? '' : `<button class="danger" style="margin-left:auto" onclick="borrarSesion('${s.id}')">Eliminar sesión</button>`}
+        <span class="muted" id="saved"></span></div>
+    </div>
+
+    <aside>
+      ${p ? `<div class="card"><h3>${esc(p.name)}</h3>
+        <div class="muted">${[p.birth ? age(p.birth) + ' años' : '', p.therapyType].filter(Boolean).join(' · ')}</div>
+        ${p.reason ? `<p style="margin:10px 0 0"><span class="muted">Motivo:</span> ${esc(p.reason)}</p>` : ''}
+        ${p.goals ? `<p class="muted" style="margin:10px 0 4px">Objetivos:</p><ul style="margin:0;padding-left:18px;font-size:14px">${p.goals.split('\n').filter(x => x.trim()).map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
+        ${p.medication ? `<p style="margin:10px 0 0;font-size:14px"><span class="muted">Medicación:</span> ${esc(p.medication)}</p>` : ''}
+      </div>
+      <div class="card"><h3>Sesión anterior</h3>${prev ? `<p class="muted" style="margin-top:0">${fmtDate(prev.date)}${prev.mood ? ' · ánimo ' + prev.mood + '/10' : ''} ${riskPill(prev.risk)}</p>
+        ${prev.homework ? `<p class="muted" style="margin:0 0 4px">Tareas asignadas</p><div class="note">${esc(prev.homework)}</div>` : ''}
+        ${prev.plan ? `<p class="muted" style="margin:10px 0 4px">Plan acordado</p><div class="note">${esc(prev.plan)}</div>` : ''}
+        ${prev.topics ? `<p class="muted" style="margin:10px 0 4px">Temas</p><div class="note">${esc(prev.topics)}</div>` : ''}` : '<p class="muted">Es la primera sesión registrada.</p>'}</div>` : '<div class="card"><p class="muted">Elige un paciente para ver su resumen y la sesión anterior.</p></div>'}
+    </aside>
+  </div>`;
+}
+afterRender.sesion = () => {
+  const s = view.draft;
+  document.querySelectorAll('[data-k]').forEach(el => {
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+      const k = el.dataset.k;
+      s[k] = el.type === 'number' ? Number(el.value) : el.value;
+      if (k === 'patientId') {
+        const p = pat(s.patientId); if (p && s._new) { s.fee = p.fee ?? s.fee; }
+        guardarSesion(false); render(); return;
+      }
+      guardarSesion(false);
+    });
+  });
+  $('#s_paid').onchange = e => { s.paid = e.target.checked; guardarSesion(false); };
+  document.querySelectorAll('#mood button').forEach(b => b.onclick = () => {
+    s.mood = s.mood == b.dataset.v ? null : Number(b.dataset.v);
+    document.querySelectorAll('#mood button').forEach(x => { const on = s.mood == x.dataset.v; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    guardarSesion(false);
+  });
+  if (sessionStart) tick();
+};
+function numerar(pid) {
+  sessOf(pid).filter(done).forEach((s, i) => s.number = i + 1);
+  sessOf(pid).filter(s => !done(s)).forEach(s => delete s.number);
+}
+let autoT;
+function guardarSesion(manual) {
+  const s = view.draft;
+  if (!s.patientId) { if (manual) toast('Elige un paciente'); return; }
+  const doSave = () => {
+    autoT = null;
+    if (s._new) { delete s._new; db.sessions.push(s); }
+    numerar(s.patientId); save();
+    const el = $('#saved'); if (el) el.textContent = 'Guardado automáticamente ' + new Date().toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' });
+  };
+  clearTimeout(autoT);
+  if (manual) { doSave(); toast('Sesión guardada'); go('paciente', { id: s.patientId }); }
+  else autoT = setTimeout(doSave, 600);
+}
+function borrarSesion(id) {
+  if (!confirm('¿Eliminar esta sesión?')) return;
+  const s = db.sessions.find(x => x.id === id);
+  db.sessions = db.sessions.filter(x => x.id !== id); numerar(s.patientId); save(); toast('Sesión eliminada');
+  go('paciente', { id: s.patientId });
+}
+function tick() {
+  const el = $('#timer'); if (!el || !sessionStart) return;
+  const sec = Math.floor((Date.now() - sessionStart) / 1000);
+  el.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+function toggleTimer() {
+  const s = view.draft;
+  if (!sessionStart) {
+    sessionStart = Date.now();
+    s.time = new Date().toTimeString().slice(0, 5); s.date = today();
+    $('#s_time').value = s.time; $('#s_date').value = s.date;
+    timerInt = setInterval(tick, 1000); tick();
+    $('#tbtn').textContent = '■ Terminar'; $('#tbtn').className = 'sec';
+  } else {
+    const min = Math.max(1, Math.round((Date.now() - sessionStart) / 60000));
+    clearInterval(timerInt); timerInt = null; sessionStart = null;
+    s.duration = min; s.status = 'realizada';
+    $('#s_duration').value = min; $('#s_status').value = 'realizada';
+    $('#tbtn').textContent = '▶ Iniciar sesión'; $('#tbtn').className = '';
+    toast(`Sesión de ${min} min marcada como realizada`);
+  }
+  guardarSesion(false);
+}
+
+// ---------- RESPALDO ----------
+function vRespaldo() {
+  return `<h1>Respaldo y ajustes</h1>
+  <div class="card"><h2>Descargar respaldo</h2>
+    <p>Los expedientes viven <strong>solo en este navegador</strong>. Si se borra el historial del navegador o cambias de computadora, se pierden. Descarga un respaldo con frecuencia (por ejemplo, cada semana) y guárdalo en un lugar seguro.</p>
+    <p class="muted">El archivo de respaldo está cifrado con tu contraseña actual: sin ella no se puede abrir.</p>
+    <button onclick="exportBackup()">Descargar respaldo cifrado</button></div>
+  <div class="card"><h2>Restaurar respaldo</h2>
+    <p>Reemplaza los datos actuales por los de un archivo de respaldo. Se pedirá la contraseña con la que se creó ese respaldo.</p>
+    <button class="sec" onclick="importBackup(false)">Elegir archivo…</button></div>
+  <div class="card"><h2>Ajustes</h2>
+    <div class="grid g3"><div class="field"><label for="fee">Tarifa por defecto (RD$)</label><input id="fee" type="number" min="0" step="50" value="${esc(db.settings.fee)}"></div></div>
+    <h3>Cambiar contraseña</h3>
+    <div class="grid g3"><div class="field"><label for="np1">Nueva contraseña</label><input id="np1" type="password" autocomplete="new-password" minlength="6"></div>
+      <div class="field"><label for="np2">Repetir</label><input id="np2" type="password" autocomplete="new-password" minlength="6"></div></div>
+    <button class="sec" onclick="cambiarPw()">Cambiar contraseña</button></div>
+  <div class="card"><h2>Resumen</h2><p>${db.patients.length} pacientes · ${db.sessions.length} sesiones registradas.</p></div>`;
+}
+afterRender.respaldo = () => { $('#fee').onchange = e => { db.settings.fee = Number(e.target.value || 0); save(); toast('Guardado'); }; };
+async function exportBackup() {
+  const pkg = await encryptObj(db, cryptoKey, salt);
+  const blob = new Blob([JSON.stringify(pkg)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `consultorio-respaldo-${today()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Respaldo descargado');
+}
+function importBackup(first) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = async () => {
+    try {
+      const pkg = JSON.parse(await inp.files[0].text());
+      if (!pkg.salt || !pkg.data) throw 0;
+      const pw = prompt('Contraseña del respaldo:'); if (pw == null) return;
+      const s2 = unb64(pkg.salt), k2 = await deriveKey(pw, s2);
+      const data = await decryptObj(pkg, k2);
+      if (!first && !confirm(`El respaldo tiene ${data.patients.length} pacientes y ${data.sessions.length} sesiones. ¿Reemplazar los datos actuales?`)) return;
+      db = data; db.settings ??= { fee: 2500 }; salt = s2; cryptoKey = k2;
+      localStorage.setItem(STORE_KEY, JSON.stringify(pkg));
+      toast('Respaldo restaurado'); resetIdle(); go('inicio');
+    } catch { alert('No se pudo abrir el respaldo: archivo inválido o contraseña incorrecta.'); }
+  };
+  inp.click();
+}
+async function cambiarPw() {
+  const a = $('#np1').value, b = $('#np2').value;
+  if (a.length < 6) return toast('Mínimo 6 caracteres');
+  if (a !== b) return toast('Las contraseñas no coinciden');
+  salt = crypto.getRandomValues(new Uint8Array(16)); cryptoKey = await deriveKey(a, salt);
+  localStorage.setItem(STORE_KEY, JSON.stringify(await encryptObj(db, cryptoKey, salt)));
+  $('#np1').value = $('#np2').value = ''; toast('Contraseña cambiada. Descarga un respaldo nuevo.');
+}
+
+// Avisa si se intenta cerrar con cambios aún sin guardar
+window.addEventListener('beforeunload', e => { if (saveTimer || autoT) { e.preventDefault(); e.returnValue = ''; } });
+renderLock();
+</script>
+</body>
+</html>
