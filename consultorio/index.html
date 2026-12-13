@@ -249,7 +249,7 @@ afterRender.pacientes = () => {
 };
 
 function vEditPaciente() {
-  const p = view.id ? pat(view.id) : { status: 'activo', therapyType: 'Individual', fee: db.settings.fee, startDate: today() };
+  const p = view.id ? pat(view.id) : { status: 'activo', therapyType: 'Individual', fee: db.settings.fee, startDate: today(), approach: 'Terapia breve centrada en soluciones / resolución de problemas', estSessions: 8 };
   const f = (k, l, type = 'text', extra = '') => `<div class="field"><label for="f_${k}">${l}</label><input id="f_${k}" name="${k}" type="${type}" value="${esc(p[k])}" ${extra}></div>`;
   const ta = (k, l) => `<div class="field"><label for="f_${k}">${l}</label><textarea id="f_${k}" name="${k}">${esc(p[k])}</textarea></div>`;
   const sel = (k, l, opts) => `<div class="field"><label for="f_${k}">${l}</label><select id="f_${k}" name="${k}">${opts.map(o => `<option ${p[k] === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
@@ -269,6 +269,17 @@ function vEditPaciente() {
     <div class="grid g2">${ta('history', 'Antecedentes relevantes (personales, familiares, médicos)')}${ta('medication', 'Medicación actual / otros profesionales')}</div>
     <div class="grid g2">${f('diagnosis', 'Impresión diagnóstica')}${f('approach', 'Enfoque terapéutico')}</div>
     ${ta('goals', 'Objetivos terapéuticos (uno por línea)')}
+  </div>
+  <div class="card"><h3>Plan de tratamiento · Terapia breve</h3>
+    <p class="muted" style="margin-top:0">Con estos datos el programa redacta el plan de tratamiento. Puedes llenarlo después de la primera sesión.</p>
+    ${ta('problem', 'Problema definido en términos concretos (¿qué pasa, cuándo, dónde, con quién?)')}
+    ${ta('attempted', 'Soluciones intentadas hasta ahora (lo que ya probó y no funcionó)')}
+    ${ta('miracle', 'Pregunta milagro: ¿cómo se verá su vida cuando el problema esté resuelto?')}
+    <div class="grid g2">${ta('minGoal', 'Objetivo mínimo: primera señal concreta y observable de mejora')}${ta('exceptions', 'Excepciones y recursos del paciente')}</div>
+    <div class="grid g3">${sel('stance', 'Postura del paciente', ['', 'Cliente (motivado a cambiar)', 'Demandante (quiere que otros cambien)', 'Visitante (viene por otros)'])}
+      ${f('baseline', 'Escala inicial (0–10)', 'number', 'min="0" max="10"')}${f('estSessions', 'Sesiones estimadas', 'number', 'min="1" max="40"')}</div>
+    ${ta('strategy', 'Estrategia e intervenciones planificadas')}
+    ${ta('discharge', 'Criterios de alta (¿cómo sabremos que ya no necesita venir?)')}
   </div>
   <div class="card"><h3>Administrativo</h3>
     <div class="grid g3">${f('insurance', 'Seguro médico (ARS)')}${f('insuranceNo', 'Nº de afiliado')}${f('fee', 'Tarifa por sesión (RD$)', 'number', 'min="0" step="50"')}</div>
@@ -296,14 +307,15 @@ function borrarPaciente(id) {
 }
 
 // ---------- FICHA DEL PACIENTE ----------
+const sc = s => s.scale ?? s.mood ?? null;
 function moodChart(ss) {
-  const pts = ss.filter(s => s.mood);
-  if (pts.length < 2) return '<p class="muted">El gráfico aparece cuando hay al menos dos sesiones con estado de ánimo registrado.</p>';
+  const pts = ss.filter(s => sc(s) != null).map(s => ({ date: s.date, mood: sc(s) }));
+  if (pts.length < 2) return '<p class="muted">El gráfico aparece cuando hay al menos dos sesiones con la escala registrada.</p>';
   const W = 640, H = 180, P = 28, n = pts.length;
-  const x = i => P + i * (W - 2 * P) / (n - 1), y = v => H - P - (v - 1) * (H - 2 * P) / 9;
+  const x = i => P + i * (W - 2 * P) / (n - 1), y = v => H - P - v * (H - 2 * P) / 10;
   const line = pts.map((s, i) => `${x(i)},${y(s.mood)}`).join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolución del estado de ánimo">
-    ${[1, 5, 10].map(v => `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" stroke="#E2DCD0"/><text x="4" y="${y(v) + 4}" font-size="11" fill="#6B7462">${v}</text>`).join('')}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolución en la escala de avance">
+    ${[0, 5, 10].map(v => `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" stroke="#E2DCD0"/><text x="4" y="${y(v) + 4}" font-size="11" fill="#6B7462">${v}</text>`).join('')}
     <polyline points="${line}" fill="none" stroke="#5E7450" stroke-width="2.5" stroke-linejoin="round"/>
     ${pts.map((s, i) => `<circle cx="${x(i)}" cy="${y(s.mood)}" r="4.5" fill="#2F3E2C"><title>${fmtDate(s.date)}: ${s.mood}/10</title></circle>`).join('')}
   </svg>`;
@@ -333,16 +345,19 @@ function vPaciente() {
       ${p.medication ? `<h3 style="margin-top:14px">Medicación / otros profesionales</h3><div class="note">${esc(p.medication)}</div>` : ''}</div>
     <div class="card"><h3>Objetivos terapéuticos</h3>
       ${p.goals ? `<ul style="margin:0;padding-left:20px">${p.goals.split('\n').filter(x => x.trim()).map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : '<p class="muted">Sin objetivos definidos.</p>'}
-      <h3 style="margin-top:18px">Evolución del estado de ánimo</h3>${moodChart(hechas)}</div>
+      <h3 style="margin-top:18px">Escala de avance hacia el objetivo</h3>${moodChart(hechas)}</div>
   </div>
+  <div class="card"><div class="row spread"><h2 style="margin:0">Plan de tratamiento</h2>
+    <div class="row no-print"><button class="sec" onclick="copiar(planTexto(pat('${p.id}')))">Copiar texto</button><button class="ghost" onclick="go('editPaciente',{id:'${p.id}'})">Completar datos</button></div></div>
+    <div class="note" style="margin-top:12px;background:#FDFCFA;font-size:15px">${esc(planTexto(p))}</div></div>
   <div class="card"><h2>Sesiones (${hechas.length} realizadas)</h2>
     ${ss.length ? ss.slice().reverse().map(s => `
       <div style="border-top:1px solid var(--line);padding:12px 0">
-        <div class="row spread"><div class="row"><strong>${s.number ? 'Sesión ' + s.number + ' · ' : ''}${fmtDate(s.date)} ${esc(s.time)}</strong>${statusPill(s.status)}${riskPill(s.risk)}${s.mood ? `<span class="pill">Ánimo ${s.mood}/10</span>` : ''}${done(s) && Number(s.fee) > 0 && !s.paid ? '<span class="pill warn">Pago pendiente</span>' : ''}</div>
+        <div class="row spread"><div class="row"><strong>${s.number ? 'Sesión ' + s.number + ' · ' : ''}${fmtDate(s.date)} ${esc(s.time)}</strong>${statusPill(s.status)}${riskPill(s.risk)}${sc(s) != null ? `<span class="pill">Escala ${sc(s)}/10</span>` : ''}${done(s) && Number(s.fee) > 0 && !s.paid ? '<span class="pill warn">Pago pendiente</span>' : ''}</div>
           <button class="ghost no-print" onclick="go('sesion',{id:'${s.id}'})">Abrir →</button></div>
         ${s.topics ? `<div style="margin-top:6px"><span class="muted">Temas:</span> ${esc(s.topics)}</div>` : ''}
         ${s.homework ? `<div><span class="muted">Tareas:</span> ${esc(s.homework)}</div>` : ''}
-        <div class="print-only">${['observations', 'interventions', 'plan'].map(k => s[k] ? `<div><span class="muted">${LABELS[k]}:</span> ${esc(s[k])}</div>` : '').join('')}</div>
+        <div class="print-only">${s.note ? `<div class="note">${esc(s.note)}</div>` : ['observations', 'interventions', 'plan'].map(k => s[k] ? `<div><span class="muted">${LABELS[k]}:</span> ${esc(s[k])}</div>` : '').join('')}</div>
       </div>`).join('') : '<p class="empty">Aún no hay sesiones.</p>'}
   </div>`;
 }
@@ -367,18 +382,119 @@ function vAgenda() {
 }
 
 // ---------- SESIÓN ----------
-const LABELS = { topics: 'Temas tratados / motivo de la sesión', observations: 'Observaciones clínicas', interventions: 'Intervenciones y técnicas', homework: 'Tareas asignadas', plan: 'Plan para la próxima sesión' };
+const LABELS = {
+  topics: 'Lo que trae el paciente / ¿qué ha ido mejor desde la última sesión?',
+  exceptions: 'Excepciones y recursos identificados',
+  attempted: 'Soluciones intentadas (lo que hace que mantiene el problema)',
+  interventions: 'Detalle de las intervenciones',
+  observations: 'Observaciones clínicas',
+  compliments: 'Elogios y devolución al paciente',
+  homework: 'Tarea asignada',
+  plan: 'Plan para la próxima sesión'
+};
+const TECNICAS = ['Pregunta milagro', 'Preguntas de escala', 'Búsqueda de excepciones', 'Elogios', 'Preguntas de afrontamiento', 'Preguntas presuposicionales',
+  'Exploración de soluciones intentadas', 'Definición concreta del problema', 'Objetivo mínimo', 'Reencuadre', 'Externalización del problema',
+  'Prescripción de tarea', 'Tarea de fórmula de primera sesión', 'Hacer algo diferente', 'Tarea de predicción', '¿Cómo empeorar?', 'Prevención de recaídas'];
+const GUIAS = {
+  'Primera sesión': [
+    ['Apertura', '¿Qué tendría que pasar hoy para que sienta que valió la pena venir?'],
+    ['Definir el problema', '¿Qué pasa exactamente? ¿Cuándo, dónde y con quién? ¿Por qué es un problema ahora?'],
+    ['Soluciones intentadas', '¿Qué ha hecho hasta ahora para resolverlo? ¿Qué le han aconsejado? ¿Qué ha evitado hacer?'],
+    ['Pregunta milagro', 'Suponga que esta noche, mientras duerme, ocurre un milagro y el problema se resuelve. ¿Qué sería lo primero que notaría al despertar? ¿Quién más lo notaría?'],
+    ['Excepciones', '¿Cuándo el problema no ocurre o es menos intenso? ¿Qué hace diferente en esos momentos?'],
+    ['Escala', 'Del 0 al 10, donde 10 es el día después del milagro, ¿dónde está hoy? ¿Qué le hace estar ahí y no más abajo?'],
+    ['Objetivo mínimo', '¿Cuál sería la señal más pequeña de que va mejorando? ¿Qué sería un punto más en la escala?'],
+    ['Cierre', 'Elogios por lo que ya hace bien + tarea (p. ej., observar lo que ocurre en su vida que quiere que siga ocurriendo).']
+  ],
+  'Seguimiento': [
+    ['¿Qué ha ido mejor?', '¿Qué ha ido mejor, aunque sea un poco, desde la última vez? (Elicitar, ampliar, reforzar, empezar de nuevo)'],
+    ['Ampliar', '¿Cómo lo logró? ¿Qué hizo diferente? ¿Quién lo notó y qué hizo esa persona?'],
+    ['Tarea', '¿Cómo le fue con la tarea? ¿Qué descubrió?'],
+    ['Escala', '¿Dónde está ahora del 0 al 10? ¿Qué le haría subir un punto esta semana?'],
+    ['Si no hay mejoría', '¿Cómo ha hecho para que no empeore? Revisar soluciones intentadas y proponer hacer algo diferente.'],
+    ['Cierre', 'Elogios + nueva tarea ligada al siguiente punto de la escala.']
+  ],
+  'Cierre': [
+    ['Revisión', '¿Dónde está hoy en la escala comparado con la primera sesión? ¿Qué ha cambiado?'],
+    ['Atribución', '¿Qué hizo usted para lograrlo? ¿Qué aprendió de sí mismo/a?'],
+    ['Prevención de recaídas', '¿Qué señales le avisarían de que va hacia atrás? ¿Qué haría entonces?'],
+    ['Futuro', '¿Cómo se ve dentro de seis meses manteniendo estos cambios?'],
+    ['Despedida', 'Elogios finales y acordar sesión de seguimiento si hace falta.']
+  ]
+};
+function copiar(t) { navigator.clipboard.writeText(t).then(() => toast('Texto copiado'), () => toast('No se pudo copiar')); }
+const linea = (l, v) => v && String(v).trim() ? `${l}: ${String(v).trim()}\n` : '';
+function planTexto(p) {
+  const hechas = sessOf(p.id).filter(done), ult = hechas[hechas.length - 1];
+  const actual = ult ? sc(ult) : null;
+  const objetivos = (p.goals || '').split('\n').filter(x => x.trim()).map((g, i) => `  ${i + 1}. ${g.trim()}`).join('\n');
+  return `PLAN DE TRATAMIENTO
+Paciente: ${p.name}${p.birth ? ' · ' + age(p.birth) + ' años' : ''} · Terapia ${String(p.therapyType || '').toLowerCase()}
+Fecha de inicio: ${fmtDate(p.startDate) || '—'}
+Enfoque: ${p.approach || 'Terapia breve centrada en soluciones / resolución de problemas'}
+
+1. MOTIVO DE CONSULTA
+${p.reason || '—'}
+${p.diagnosis ? '\nImpresión diagnóstica: ' + p.diagnosis + '\n' : ''}
+2. DEFINICIÓN DEL PROBLEMA
+${p.problem || '— (definir en términos concretos: qué pasa, cuándo, dónde y con quién)'}
+${p.attempted ? '\nSoluciones intentadas: ' + p.attempted + '\n' : ''}
+3. OBJETIVOS
+${p.miracle ? 'Visión del cambio (pregunta milagro): ' + p.miracle + '\n' : ''}${objetivos ? 'Objetivos terapéuticos:\n' + objetivos + '\n' : ''}${p.minGoal ? 'Objetivo mínimo (primera señal de mejora): ' + p.minGoal + '\n' : ''}${!p.miracle && !objetivos && !p.minGoal ? '—\n' : ''}
+4. RECURSOS Y EXCEPCIONES
+${p.exceptions || '—'}
+${p.stance ? 'Postura del paciente: ' + p.stance + '\n' : ''}
+5. ESTRATEGIA E INTERVENCIONES
+${p.strategy || '(Sugerida) Pregunta milagro, preguntas de escala, búsqueda y ampliación de excepciones, elogios y tareas entre sesiones; interrumpir las soluciones intentadas que mantienen el problema.'}
+
+6. DURACIÓN Y EVALUACIÓN
+Sesiones estimadas: ${p.estSessions || '—'}. El avance se mide con la escala 0–10 en cada sesión.
+Escala inicial: ${p.baseline !== undefined && p.baseline !== '' ? p.baseline + '/10' : '—'}${actual != null ? ` · Escala actual: ${actual}/10 (tras ${hechas.length} ${hechas.length === 1 ? 'sesión' : 'sesiones'})` : ''}
+
+7. CRITERIOS DE ALTA
+${p.discharge || '(Sugerido) El paciente alcanza el punto de la escala que considera suficiente y mantiene los cambios por sí mismo.'}`;
+}
+function notaTexto(s) {
+  const p = pat(s.patientId) || {};
+  const prev = sessOf(s.patientId).filter(x => done(x) && x.id !== s.id && (x.date + x.time) <= (s.date + s.time)).pop();
+  const escala = sc(s) != null ? `${sc(s)}/10${prev && sc(prev) != null ? ` (sesión anterior: ${sc(prev)}/10${sc(s) > sc(prev) ? ', avance' : sc(s) < sc(prev) ? ', retroceso' : ', se mantiene'})` : ''}` : '';
+  const tec = (s.techniques || []).join(', ');
+  const num = s.number || (done(s) ? sessOf(s.patientId).filter(x => done(x) && x.id !== s.id && (x.date + x.time) <= (s.date + s.time)).length + 1 : null);
+  return `NOTA CLÍNICA${num ? ' · SESIÓN ' + num : ''}${s.sessionType ? ' (' + s.sessionType.toLowerCase() + ')' : ''}
+Paciente: ${p.name || '—'} · Fecha: ${fmtDate(s.date)} ${s.time || ''} · Duración: ${s.duration || '—'} min · ${s.modality || ''}
+Enfoque: ${p.approach || 'Terapia breve centrada en soluciones / resolución de problemas'}
+
+` + linea('Lo que trae el paciente', s.topics)
+    + linea('Escala de avance', escala)
+    + linea('Excepciones y recursos', s.exceptions)
+    + linea('Soluciones intentadas', s.attempted)
+    + linea('Técnicas utilizadas', tec)
+    + linea('Detalle de intervenciones', s.interventions)
+    + linea('Observaciones clínicas', s.observations)
+    + linea('Elogios y devolución', s.compliments)
+    + linea('Tarea asignada', s.homework)
+    + `Evaluación de riesgo: ${s.risk || 'ninguno'}${s.risk === 'alto' || s.risk === 'moderado' ? ' (requiere seguimiento)' : ''}\n`
+    + linea('Plan', s.plan);
+}
+function generarNota() {
+  const s = view.draft;
+  if (!s.patientId) return toast('Elige un paciente');
+  if (s.note && s.note.trim() && !confirm('¿Reemplazar la nota clínica actual por una nueva?')) return;
+  if (s._new) guardarSesion(false);
+  s.note = notaTexto(s); $('#s_note').value = s.note; guardarSesion(false);
+  $('#s_note').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Nota clínica redactada');
+}
 function nuevaSesion(pid) {
   if (!db.patients.length) { toast('Primero crea un paciente'); go('editPaciente'); return; }
   const p = pid ? pat(pid) : null;
   const now = new Date();
-  const s = { id: uid(), patientId: pid || '', date: today(), time: now.toTimeString().slice(0, 5), duration: 50, modality: p?.modality === 'En línea' ? 'En línea' : 'Presencial', status: 'programada', fee: p?.fee ?? db.settings.fee, paid: false, risk: 'ninguno', _new: true };
+  const s = { id: uid(), patientId: pid || '', date: today(), time: now.toTimeString().slice(0, 5), duration: 50, modality: p?.modality === 'En línea' ? 'En línea' : 'Presencial', status: 'programada', fee: p?.fee ?? db.settings.fee, paid: false, risk: 'ninguno', sessionType: p && sessOf(p.id).some(done) ? 'Seguimiento' : 'Primera sesión', _new: true };
   go('sesion', { draft: s });
 }
 function vSesion() {
   const s = view.draft || db.sessions.find(x => x.id === view.id);
   if (!s) return '<p>Sesión no encontrada.</p>';
-  view.draft = s;
+  view.draft = s; s.sessionType ??= 'Seguimiento';
   const p = pat(s.patientId);
   const prev = p ? sessOf(p.id).filter(x => done(x) && x.id !== s.id && (x.date + x.time) <= (s.date + s.time)).pop() : null;
   const opts = (arr, cur) => arr.map(o => `<option ${cur === o ? 'selected' : ''}>${o}</option>`).join('');
@@ -396,16 +512,22 @@ function vSesion() {
         <div class="field"><label for="s_duration">Duración (min)</label><input id="s_duration" type="number" min="0" step="5" data-k="duration" value="${esc(s.duration)}"></div>
         <div class="field"><label for="s_modality">Modalidad</label><select id="s_modality" data-k="modality">${opts(['Presencial', 'En línea'], s.modality)}</select></div>
         <div class="field"><label for="s_status">Estado</label><select id="s_status" data-k="status">${opts(['programada', 'realizada', 'cancelada', 'no asistió'], s.status)}</select></div>
-      </div></div>
+      </div><div class="grid g3"><div class="field"><label for="s_sessionType">Tipo de sesión</label><select id="s_sessionType" data-k="sessionType">${opts(Object.keys(GUIAS), s.sessionType)}</select></div></div></div>
 
       <div class="card"><h3>Notas de la sesión</h3>
-        ${Object.entries(LABELS).map(([k, l]) => `<div class="field"><label for="s_${k}">${l}</label><textarea id="s_${k}" data-k="${k}" ${k === 'observations' ? 'style="min-height:140px"' : ''}>${esc(s[k])}</textarea></div>`).join('')}
+        ${Object.entries(LABELS).map(([k, l]) => `<div class="field"><label for="s_${k}">${l}</label><textarea id="s_${k}" data-k="${k}" ${k === 'observations' ? 'style="min-height:120px"' : ''}>${esc(s[k])}</textarea></div>`).join('')}
+        <div class="field"><label>Técnicas utilizadas</label><div class="row" id="tec" style="gap:6px">${TECNICAS.map(t => `<label class="pill" style="cursor:pointer;font-size:13px;padding:5px 10px;margin:0;${(s.techniques || []).includes(t) ? 'background:var(--accent);color:#fff' : ''}"><input type="checkbox" value="${t}" ${(s.techniques || []).includes(t) ? 'checked' : ''} style="width:auto;margin:0 5px 0 0">${t}</label>`).join('')}</div></div>
         <div class="grid g2">
-          <div class="field"><label>Estado de ánimo del paciente (1 = muy bajo, 10 = muy bien)</label>
-            <div class="scale" id="mood">${Array.from({ length: 10 }, (_, i) => `<button type="button" class="${s.mood == i + 1 ? 'on' : ''}" data-v="${i + 1}" aria-pressed="${s.mood == i + 1}">${i + 1}</button>`).join('')}</div></div>
+          <div class="field"><label>Escala de avance hacia el objetivo (0 = peor momento, 10 = problema resuelto)</label>
+            <div class="scale" id="mood">${Array.from({ length: 11 }, (_, i) => `<button type="button" class="${sc(s) === i ? 'on' : ''}" data-v="${i}" aria-pressed="${sc(s) === i}">${i}</button>`).join('')}</div></div>
           <div class="field"><label for="s_risk">Evaluación de riesgo</label><select id="s_risk" data-k="risk">${opts(['ninguno', 'bajo', 'moderado', 'alto'], s.risk)}</select></div>
         </div>
       </div>
+
+      <div class="card"><div class="row spread"><h3 style="margin:0">Nota clínica</h3>
+        <div class="row"><button onclick="generarNota()">✎ Redactar nota clínica</button><button class="sec" onclick="copiar($('#s_note').value)">Copiar</button></div></div>
+        <p class="muted">Se redacta a partir de lo que anotaste arriba. Revísala y ajústala antes de guardarla en el expediente.</p>
+        <textarea id="s_note" data-k="note" style="min-height:260px;font-size:14px">${esc(s.note)}</textarea></div>
 
       <div class="card"><h3>Pago</h3><div class="grid g3">
         <div class="field"><label for="s_fee">Monto (RD$)</label><input id="s_fee" type="number" min="0" step="50" data-k="fee" value="${esc(s.fee)}"></div>
@@ -419,13 +541,16 @@ function vSesion() {
     </div>
 
     <aside>
+      <div class="card"><h3>Guía · ${esc(s.sessionType)}</h3>
+        ${GUIAS[s.sessionType].map(([t, q]) => `<p style="margin:0 0 10px;font-size:14px"><strong>${t}.</strong> ${q}</p>`).join('')}
+        ${p && (p.minGoal || p.miracle) ? `<p class="muted" style="margin:12px 0 4px">Objetivo mínimo acordado</p><div class="note">${esc(p.minGoal || p.miracle)}</div>` : ''}</div>
       ${p ? `<div class="card"><h3>${esc(p.name)}</h3>
         <div class="muted">${[p.birth ? age(p.birth) + ' años' : '', p.therapyType].filter(Boolean).join(' · ')}</div>
         ${p.reason ? `<p style="margin:10px 0 0"><span class="muted">Motivo:</span> ${esc(p.reason)}</p>` : ''}
         ${p.goals ? `<p class="muted" style="margin:10px 0 4px">Objetivos:</p><ul style="margin:0;padding-left:18px;font-size:14px">${p.goals.split('\n').filter(x => x.trim()).map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
         ${p.medication ? `<p style="margin:10px 0 0;font-size:14px"><span class="muted">Medicación:</span> ${esc(p.medication)}</p>` : ''}
       </div>
-      <div class="card"><h3>Sesión anterior</h3>${prev ? `<p class="muted" style="margin-top:0">${fmtDate(prev.date)}${prev.mood ? ' · ánimo ' + prev.mood + '/10' : ''} ${riskPill(prev.risk)}</p>
+      <div class="card"><h3>Sesión anterior</h3>${prev ? `<p class="muted" style="margin-top:0">${fmtDate(prev.date)}${sc(prev) != null ? ' · escala ' + sc(prev) + '/10' : ''} ${riskPill(prev.risk)}</p>
         ${prev.homework ? `<p class="muted" style="margin:0 0 4px">Tareas asignadas</p><div class="note">${esc(prev.homework)}</div>` : ''}
         ${prev.plan ? `<p class="muted" style="margin:10px 0 4px">Plan acordado</p><div class="note">${esc(prev.plan)}</div>` : ''}
         ${prev.topics ? `<p class="muted" style="margin:10px 0 4px">Temas</p><div class="note">${esc(prev.topics)}</div>` : ''}` : '<p class="muted">Es la primera sesión registrada.</p>'}</div>` : '<div class="card"><p class="muted">Elige un paciente para ver su resumen y la sesión anterior.</p></div>'}
@@ -438,7 +563,9 @@ afterRender.sesion = () => {
     el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
       const k = el.dataset.k;
       s[k] = el.type === 'number' ? Number(el.value) : el.value;
+      if (k === 'sessionType') { guardarSesion(false); render(); return; }
       if (k === 'patientId') {
+        if (s._new) s.sessionType = sessOf(s.patientId).some(done) ? 'Seguimiento' : 'Primera sesión';
         const p = pat(s.patientId); if (p && s._new) { s.fee = p.fee ?? s.fee; }
         guardarSesion(false); render(); return;
       }
@@ -447,8 +574,13 @@ afterRender.sesion = () => {
   });
   $('#s_paid').onchange = e => { s.paid = e.target.checked; guardarSesion(false); };
   document.querySelectorAll('#mood button').forEach(b => b.onclick = () => {
-    s.mood = s.mood == b.dataset.v ? null : Number(b.dataset.v);
-    document.querySelectorAll('#mood button').forEach(x => { const on = s.mood == x.dataset.v; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    const v = Number(b.dataset.v); s.scale = sc(s) === v ? null : v; delete s.mood;
+    document.querySelectorAll('#mood button').forEach(x => { const on = s.scale === Number(x.dataset.v); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    guardarSesion(false);
+  });
+  document.querySelectorAll('#tec input').forEach(c => c.onchange = () => {
+    s.techniques = [...document.querySelectorAll('#tec input:checked')].map(x => x.value);
+    const l = c.parentElement; l.style.background = c.checked ? 'var(--accent)' : ''; l.style.color = c.checked ? '#fff' : '';
     guardarSesion(false);
   });
   if (sessionStart) tick();
