@@ -134,7 +134,7 @@ a{color:#5E7450}a:hover{color:#2F3E2C}
     "name": "¿Aceptas seguro médico?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "Sí. Trabajo con SENASA, ARS Banreservas, ARS Banco Central, ARS GMA, ARS UASD y ARS CMD, y con tu seguro pagas solo RD$500 por consulta, según la cobertura de tu plan."
+     "text": "Sí, pero solo con estas ARS: SENASA, ARS Banreservas, ARS Banco Central, ARS GMA, ARS UASD y ARS CMD. Si la tuya no aparece, escríbeme antes de agendar. Con tu seguro pagas solo RD$500 por consulta, según la cobertura de tu plan."
     }
    },
    {
@@ -157,9 +157,25 @@ a{color:#5E7450}a:hover{color:#2F3E2C}
  }
 ]
 </script>
+<style>
+@keyframes arsGlow{0%,100%{box-shadow:0 0 0 0 rgba(212,188,126,.0)}50%{box-shadow:0 0 0 6px rgba(212,188,126,.45)}}
+@keyframes arsBlink{0%,100%{opacity:1}50%{opacity:.55}}
+.ars-chip{display:inline-block;background:#FFFFFF;color:#1F281C;font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px;animation:arsGlow 2.4s ease-in-out infinite}
+.ars-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#D4BC7E;margin-right:8px;animation:arsBlink 1.2s ease-in-out infinite}
+.ars-chip-lg{display:inline-block;background:#F5F1EA;color:#1F281C;font-weight:800;font-size:16px;padding:8px 16px;border-radius:999px;border:2px solid #D4BC7E}
+@media (prefers-reduced-motion: reduce){.ars-chip,.ars-dot{animation:none}}
+</style>
 </head>
 <body>
 <div style="font-family: 'Nunito Sans', system-ui, sans-serif; color: #263022; background: #F5F1EA; line-height: 1.6">
+
+<div id="ars" style="background:#2F3E2C;color:#FFFFFF">
+<div style="max-width:1160px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;text-align:center">
+<span style="font-weight:800;font-size:15px;letter-spacing:.02em;color:#D4BC7E"><span class="ars-dot"></span>ARS que acepto:</span>
+<span class="ars-chip">SENASA</span><span class="ars-chip">ARS Banreservas</span><span class="ars-chip">ARS Banco Central</span><span class="ars-chip">ARS GMA</span><span class="ars-chip">ARS UASD</span><span class="ars-chip">ARS CMD</span>
+<span style="font-size:13px;color:#DCE3D2;flex-basis:100%">Solo trabajo con estas ARS. Si la tuya no aparece en la lista, escríbeme antes de agendar.</span>
+</div>
+</div>
 
 <div id="aviso" style="background: #8A9B72; color: #FFFFFF">
 <div style="max-width: 1160px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; font-size: 15px; font-weight: 600; text-align: center">
@@ -204,7 +220,7 @@ a{color:#5E7450}a:hover{color:#2F3E2C}
 <div style="flex: 1 1 420px; min-width: 0">
 <p style="margin: 0 0 8px; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #D4BC7E">Atención con tu seguro médico</p>
 <p style="margin: 0 0 8px; font-family: 'Lora', serif; font-size: 30px; font-weight: 600; line-height: 1.2">Solo <span style="background: #8A9B72; padding: 0 8px; border-radius: 6px">RD$500</span> por consulta</p>
-<p style="margin: 0; font-size: 16px; color: #DCE3D2">Con SENASA, ARS Banreservas, ARS Banco Central, ARS GMA, ARS UASD y ARS CMD. Sujeto a la cobertura de tu seguro: escríbeme y te confirmo.</p>
+<p style="margin: 0 0 12px; font-size: 16px; color: #DCE3D2">Solo trabajo con estas ARS:</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><span class="ars-chip-lg">SENASA</span><span class="ars-chip-lg">ARS Banreservas</span><span class="ars-chip-lg">ARS Banco Central</span><span class="ars-chip-lg">ARS GMA</span><span class="ars-chip-lg">ARS UASD</span><span class="ars-chip-lg">ARS CMD</span></div><p style="margin: 0; font-size: 15px; color: #DCE3D2">Si tu ARS no aparece en la lista, escríbeme antes de agendar. Sujeto a la cobertura de tu plan.</p>
 </div>
 <a href="https://wa.me/18099532873" style="text-decoration: none; background: #D4BC7E; color: #1F281C; font-weight: 700; padding: 15px 28px; border-radius: 999px; font-size: 17px">Consulta tu cobertura</a>
 </div>
@@ -393,7 +409,7 @@ a{color:#5E7450}a:hover{color:#2F3E2C}
 <div><h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 700; color: #1F281C">¿Cuántas sesiones voy a necesitar?</h3><p style="margin: 0; font-size: 17px; color: #4A5343">Depende de cada persona y de lo que quieras lograr. Trabajo con terapia breve, enfocada en objetivos concretos, así que en las primeras sesiones definimos juntos las metas y revisamos el avance.</p></div>
 <div><h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 700; color: #1F281C">¿Lo que hablo en consulta es confidencial?</h3><p style="margin: 0; font-size: 17px; color: #4A5343">Sí. Todo lo que compartes se trata con total confidencialidad, de acuerdo con la ética profesional.</p></div>
 <div><h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 700; color: #1F281C">¿Las sesiones en línea funcionan igual?</h3><p style="margin: 0; font-size: 17px; color: #4A5343">Sí. Solo necesitas una conexión estable y un lugar privado donde puedas hablar con tranquilidad.</p></div>
-<div><h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 700; color: #1F281C">¿Aceptas seguro médico?</h3><p style="margin: 0; font-size: 17px; color: #4A5343">Sí. Trabajo con SENASA, ARS Banreservas, ARS Banco Central, ARS GMA, ARS UASD y ARS CMD, y con tu seguro pagas solo RD$500 por consulta, según la cobertura de tu plan.</p></div>
+<div><h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 700; color: #1F281C">¿Aceptas seguro médico?</h3><p style="margin: 0; font-size: 17px; color: #4A5343">Sí, pero solo con estas ARS: SENASA, ARS Banreservas, ARS Banco Central, ARS GMA, ARS UASD y ARS CMD. Si la tuya no aparece, escríbeme antes de agendar. Con tu seguro pagas solo RD$500 por consulta, según la cobertura de tu plan.</p></div>
 <div><h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 700; color: #1F281C">¿Cuánto dura una sesión?</h3><p style="margin: 0; font-size: 17px; color: #4A5343">Cada sesión dura 50 minutos. Si tienes dudas sobre tarifas o tu seguro, escríbeme por WhatsApp y con gusto te informo.</p></div>
 <div><h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 700; color: #1F281C">¿Qué hago si estoy en una crisis?</h3><p style="margin: 0; font-size: 17px; color: #4A5343">Si tú o alguien cercano está en peligro o piensa en hacerse daño, llama al 911 de inmediato o acude a la emergencia más cercana. La consulta psicológica acompaña procesos, pero no sustituye la atención de emergencia. Más abajo tienes las <a href="#ayuda" style="color:#5E7450">líneas de ayuda gratuitas</a>.</p></div>
 </div>

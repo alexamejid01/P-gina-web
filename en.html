@@ -20,9 +20,25 @@ html{scroll-behavior:smooth}
 body{margin:0;background:#F5F1EA}
 a{color:#5E7450}a:hover{color:#2F3E2C}
 </style>
+<style>
+@keyframes arsGlow{0%,100%{box-shadow:0 0 0 0 rgba(212,188,126,.0)}50%{box-shadow:0 0 0 6px rgba(212,188,126,.45)}}
+@keyframes arsBlink{0%,100%{opacity:1}50%{opacity:.55}}
+.ars-chip{display:inline-block;background:#FFFFFF;color:#1F281C;font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px;animation:arsGlow 2.4s ease-in-out infinite}
+.ars-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#D4BC7E;margin-right:8px;animation:arsBlink 1.2s ease-in-out infinite}
+.ars-chip-lg{display:inline-block;background:#F5F1EA;color:#1F281C;font-weight:800;font-size:16px;padding:8px 16px;border-radius:999px;border:2px solid #D4BC7E}
+@media (prefers-reduced-motion: reduce){.ars-chip,.ars-dot{animation:none}}
+</style>
 </head>
 <body>
 <div style="font-family: 'Nunito Sans', system-ui, sans-serif; color: #263022; background: #F5F1EA; line-height: 1.6">
+
+<div id="ars" style="background:#2F3E2C;color:#FFFFFF">
+<div style="max-width:1160px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;text-align:center">
+<span style="font-weight:800;font-size:15px;letter-spacing:.02em;color:#D4BC7E"><span class="ars-dot"></span>Insurance (ARS) accepted:</span>
+<span class="ars-chip">SENASA</span><span class="ars-chip">ARS Banreservas</span><span class="ars-chip">ARS Banco Central</span><span class="ars-chip">ARS GMA</span><span class="ars-chip">ARS UASD</span><span class="ars-chip">ARS CMD</span>
+<span style="font-size:13px;color:#DCE3D2;flex-basis:100%">I only work with these ARS. If yours is not listed, please message me before booking.</span>
+</div>
+</div>
 
 <header style="background: #F5F1EA; border-bottom: 1px solid #E3DDD0">
 <div style="max-width: 1160px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
